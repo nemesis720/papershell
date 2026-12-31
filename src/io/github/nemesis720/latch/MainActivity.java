@@ -16,6 +16,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
@@ -39,6 +40,7 @@ public final class MainActivity extends Activity {
 
     private Store store;
     private boolean allowed;
+    private AlertDialog dialog;
     private ListView list;
     private LinearLayout status, choices;
     private List<App> apps = new ArrayList<>();
@@ -100,12 +102,14 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         if (request != 1) return;
-        if (result == RESULT_OK) allowed = true; else finish();
+        if (result != RESULT_OK) finish();
+        else allowed = Store.GATE.isUnlocked(getPackageName());   // false if the screen went off since
     }
 
     @Override protected void onStop() {
         super.onStop();
         allowed = false;
+        if (dialog != null) dialog.dismiss();   // nothing may stay usable above the lock
         list.setVisibility(View.INVISIBLE);
     }
 
@@ -119,7 +123,7 @@ public final class MainActivity extends Activity {
     }
 
     private void needLock() {
-        new AlertDialog.Builder(this).setMessage("Your phone has no screen lock, so set a PIN for Latch first.")
+        dialog = new AlertDialog.Builder(this).setMessage("Your phone has no screen lock, so set a PIN for Latch first.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Set a PIN", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { newPin(); }
@@ -182,7 +186,7 @@ public final class MainActivity extends Activity {
 
     private void chooseUnlock() {
         String[] names = {"The phone's fingerprint, face, PIN or pattern", store.usesPin() ? "A new separate PIN" : "A separate PIN"};
-        new AlertDialog.Builder(this).setTitle("Unlock with").setItems(names, new DialogInterface.OnClickListener() {
+        dialog = new AlertDialog.Builder(this).setTitle("Unlock with").setItems(names, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) {
                 if (w == 1) newPin();
                 else if (!store.phoneHasLock()) toast("Set a screen lock on your phone first.");
@@ -192,7 +196,7 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseRelock() {
-        new AlertDialog.Builder(this).setTitle("Lock again").setSingleChoiceItems(Store.GRACE_NAMES, store.relock(), new DialogInterface.OnClickListener() {
+        dialog = new AlertDialog.Builder(this).setTitle("Lock again").setSingleChoiceItems(Store.GRACE_NAMES, store.relock(), new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int w) { store.setRelock(w); d.dismiss(); refresh(); }
         }).show();
     }
@@ -207,14 +211,26 @@ public final class MainActivity extends Activity {
         final AlertDialog d = new AlertDialog.Builder(this).setTitle("Set a separate PIN")
                 .setMessage("Latch can't recover a forgotten PIN.").setView(col)
                 .setNegativeButton("Cancel", null).setPositiveButton("Save", null).create();
+        d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);     // no screenshots or recording of the PIN
+        dialog = d;
         d.show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             final String p = a.getText().toString();
             if (!p.matches("[0-9]{4,12}")) { a.setError("Use 4 to 12 digits"); return; }
             if (!p.equals(b.getText().toString())) { b.setError("The PINs don't match"); return; }
-            store.setPin(Pin.hash(p));
-            d.dismiss();
-            refresh();
+            v.setEnabled(false);
+            a.setEnabled(false);
+            b.setEnabled(false);
+            d.setMessage("Saving…");
+            new Thread() { @Override public void run() {
+                final String hash = Pin.hash(p);                            // slow on purpose
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    if (!d.isShowing()) return;                             // cancelled, or Latch was left
+                    store.setPin(hash);
+                    d.dismiss();
+                    refresh();
+                } });
+            } }.start();
         } });
     }
 

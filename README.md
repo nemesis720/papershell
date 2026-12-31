@@ -24,6 +24,16 @@ The accessibility switch isn't a manifest permission, but it is special access t
 
 ## Changes
 
+**0.3** (second review)
+
+- An unlock that finishes after the screen goes off is refused.
+- Each unlock attempt belongs to one app, so its answer can't open another.
+- Keyboard apps lock as soon as you choose them. Typing with one doesn't trigger the lock.
+- Opening a just installed app counts as leaving a locked one.
+- Removing an app from the list and adding it again starts it locked.
+- Saving a PIN no longer runs on the main thread, and its window can't be captured.
+- Open windows in Latch's list close when you leave it.
+
 **0.2** (security check)
 
 - Fixed: after 5 wrong PINs, a restart could make the wait last as long as the phone had been on before.

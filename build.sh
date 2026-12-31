@@ -8,6 +8,9 @@ P=io/github/nemesis720/latch
 rm -rf out latch.apk; mkdir -p out/gen out/cls out/test
 javac -nowarn -d out/test src/$P/Gate.java src/$P/Pin.java test/GateTest.java
 java -cp out/test io.github.nemesis720.latch.GateTest
+mkdir -p out/watch
+javac -nowarn -d out/watch $(find test/stubs -name '*.java') src/$P/{Gate,Pin,Store,WatchService}.java test/WatchTest.java
+java -cp out/watch io.github.nemesis720.latch.WatchTest
 aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -I "$JAR" -0 arsc -F out/raw.apk
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d out/cls src/$P/*.java out/gen/$P/R.java
 dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex out/cls

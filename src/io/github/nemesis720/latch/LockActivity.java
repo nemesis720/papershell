@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -25,6 +26,8 @@ public class LockActivity extends Activity {
     private Store store;
     private String pkg;
     private boolean asked, checking;
+    private Gate.Ticket ticket;     // the attempt in progress
+    private int request;            // and the number of its phone prompt
     private final StringBuilder pin = new StringBuilder();
     private TextView dots, note;
 
@@ -49,6 +52,8 @@ public class LockActivity extends Activity {
         pkg = i.getStringExtra("pkg");
         if (pkg == null) pkg = getPackageName();
         asked = checking = false;
+        ticket = null;
+        request++;                      // an answer meant for the previous app no longer counts
         pin.setLength(0);
         ui.removeCallbacks(tick);
         build();
@@ -73,19 +78,27 @@ public class LockActivity extends Activity {
         KeyguardManager k = getSystemService(KeyguardManager.class);
         if (k.isKeyguardLocked()) { asked = false; return; }
         Intent i = k.createConfirmDeviceCredentialIntent(isSelf() ? "Open Latch" : "Unlock " + label(), null);
-        if (i == null) done();      // the phone's lock was removed, which itself needs the phone's PIN
-        else startActivityForResult(i, 1);
+        ticket = Store.GATE.start(pkg);
+        request++;
+        if (i == null) done(ticket);    // the phone's lock was removed, which itself needs the phone's PIN
+        else startActivityForResult(i, request);
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
-        if (request == 1 && result == RESULT_OK) done();
+        if (request == this.request && result == RESULT_OK && !done(ticket)) {
+            asked = false;                      // the screen went off meanwhile: ask again
+            askSoon();
+        }
     }
 
-    private void done() {
+    /** Opens the app if this attempt still counts. */
+    private boolean done(Gate.Ticket t) {
+        if (!getSystemService(PowerManager.class).isInteractive()
+                || !Store.GATE.redeem(t, SystemClock.elapsedRealtime())) return false;
         if (isSelf()) setResult(RESULT_OK);
-        else Store.GATE.unlock(pkg, SystemClock.elapsedRealtime());
         finish();
         overridePendingTransition(0, 0);
+        return true;
     }
 
     @Override public void onBackPressed() {
@@ -187,15 +200,16 @@ public class LockActivity extends Activity {
     private void check() {
         checking = true;
         note.setText("Checking…");
-        final String tried = pin.toString(), forPkg = pkg;
+        final String tried = pin.toString();
+        final Gate.Ticket mine = ticket = Store.GATE.start(pkg);
         new Thread() { @Override public void run() {
             final boolean right = store.tryPin(tried);
             ui.post(new Runnable() { @Override public void run() {
-                if (isFinishing() || !forPkg.equals(pkg)) return;   // the lock has moved on to another app
+                if (isFinishing() || mine != ticket) return;   // the lock has moved on to another app
                 checking = false;
                 pin.setLength(0);
                 draw();
-                if (right) { done(); return; }
+                if (right) { if (!done(mine)) note.setText("The screen went off. Enter the PIN again."); return; }
                 note.setText("Wrong PIN");
                 if (store.pinWait() > 0) showWait();
             } });

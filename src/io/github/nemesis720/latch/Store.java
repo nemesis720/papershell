@@ -27,6 +27,7 @@ final class Store {
         Set<String> s = locked();
         if (on) s.add(pkg); else s.remove(pkg);
         p.edit().putStringSet("locked", s).apply();
+        GATE.forget(pkg);
     }
 
     int relock() { return Math.max(0, Math.min(p.getInt("relock", 0), GRACE.length - 1)); }
@@ -38,6 +39,7 @@ final class Store {
         SharedPreferences.Editor e = p.edit().remove("fails").remove("until").remove("boot");
         if (hash == null) e.remove("pin"); else e.putString("pin", hash);
         e.apply();
+        GATE.lockAll();
     }
     /**
      * Slow on purpose: call it off the main thread. The try is counted before the PIN is checked, and only one

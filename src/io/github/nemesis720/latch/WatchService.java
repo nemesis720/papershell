@@ -7,29 +7,27 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 /** Android tells this service when a window opens. It uses only the app's name and the screen's class name. */
 public final class WatchService extends AccessibilityService {
     private Store store;
-    private final Map<String, Boolean> screens = new HashMap<>();
-    private Set<String> apps, keyboards;
+    /** Only what was found is remembered, so a new app or keyboard is noticed at once. */
+    private final Set<String> screens = new HashSet<>(), apps = new HashSet<>();
 
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
                 Store.GATE.lockAll();
-                apps = null;                    // look again for new apps and keyboards
                 screens.clear();
+                apps.clear();
+                LockActivity.inFront = false;   // it may be closing after a last-moment unlock
             }
             String pkg = Store.GATE.frontToLock(guarded());
             if (pkg != null && !LockActivity.inFront) show(pkg);
@@ -39,9 +37,10 @@ public final class WatchService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         store = new Store(this);
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_USER_PRESENT);
         try { unregisterReceiver(screen); } catch (IllegalArgumentException first) { /* not registered yet */ }
-        registerReceiver(screen, f);            // both are system broadcasts
+        registerReceiver(screen, f);            // all are system broadcasts
     }
 
     @Override public void onDestroy() {
@@ -64,9 +63,8 @@ public final class WatchService extends AccessibilityService {
         if (pkg.equals(Store.SETTINGS) && cls.contains("Confirm")) return;
 
         Set<String> guarded = guarded();
-        findApps();
-        if (keyboards.contains(pkg)) return;
-        boolean isScreen = (apps.contains(pkg) || guarded.contains(pkg)) && isScreen(pkg, cls);
+        boolean isScreen = (guarded.contains(pkg) || isApp(pkg)) && isScreen(pkg, cls);
+        if (!isScreen && guarded.contains(pkg) && isKeyboard(pkg)) return;  // typing with a locked keyboard, not opening its app
         if (Store.GATE.appeared(pkg, isScreen, guarded, store.grace(), SystemClock.elapsedRealtime())) show(pkg);
     }
 
@@ -88,25 +86,29 @@ public final class WatchService extends AccessibilityService {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
     }
 
-    private void findApps() {
-        if (apps != null) return;
-        apps = new HashSet<>();
-        keyboards = new HashSet<>();
+    /** Has an icon or is a home screen, so not the notification shade or a system prompt. */
+    private boolean isApp(String pkg) {
+        if (apps.contains(pkg)) return true;
         for (String category : new String[]{Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_HOME})
-            for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(category), 0))
-                apps.add(r.activityInfo.packageName);
+            if (!getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(pkg), 0).isEmpty()) {
+                apps.add(pkg);
+                return true;
+            }
+        return false;
+    }
+
+    private boolean isKeyboard(String pkg) {
         for (InputMethodInfo m : getSystemService(InputMethodManager.class).getEnabledInputMethodList())
-            if (!store.locked().contains(m.getPackageName())) keyboards.add(m.getPackageName());
+            if (pkg.equals(m.getPackageName())) return true;
+        return false;
     }
 
     private boolean isScreen(String pkg, String cls) {
         String key = pkg + "/" + cls;
-        Boolean known = screens.get(key);
-        if (known == null) {
-            try { getPackageManager().getActivityInfo(new ComponentName(pkg, cls), 0); known = true; }
-            catch (PackageManager.NameNotFoundException no) { known = false; }
-            screens.put(key, known);
-        }
-        return known;
+        if (screens.contains(key)) return true;
+        try { getPackageManager().getActivityInfo(new ComponentName(pkg, cls), 0); }
+        catch (PackageManager.NameNotFoundException no) { return false; }
+        screens.add(key);
+        return true;
     }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- No uses-permission lines, on purpose. build.sh fails if one appears. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.nemesis720.latch" android:versionCode="2" android:versionName="0.2">
+    package="io.github.nemesis720.latch" android:versionCode="3" android:versionName="0.3">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <!-- Lets Latch list the apps that have an icon, and recognise home screens and keyboards. Not a permission. -->
     <queries>
