@@ -1,7 +1,5 @@
 # PaperShell
 
-<p><img src="docs/icon.svg" width="96" alt="PaperShell icon: a folded paper tortoise with a keyhole in its shell"></p>
-
 An app lock for Android 8 and later. No ads, no internet access, no permissions, no libraries.
 
 ## How it works
