@@ -18,6 +18,21 @@ The accessibility switch isn't a manifest permission, but it is special access t
 - Some banking apps refuse to run while an accessibility service is on.
 - Force stopping Latch switches it off, and so do some phones' battery savers.
 
+- Leave Latch's accessibility shortcut off. The volume keys or accessibility button could switch Latch off.
+- Another app with accessibility access can read the PIN as you type it. Fingerprint unlock avoids that.
+- On Xiaomi phones, lock the Security app too.
+
+## Changes
+
+**0.2** (security check)
+
+- Fixed: after 5 wrong PINs, a restart could make the wait last as long as the phone had been on before.
+- A PIN try is counted before it is checked, and only one check runs at a time.
+- The PIN screen can't be captured or recorded.
+- A Settings page about credentials no longer skips the lock.
+- Other apps can't join Latch's screens on Android 10 and older.
+- Latch warns about its accessibility shortcut and an unlocked Play Store.
+
 ## Forgotten PIN
 
 Uninstall Latch. If Settings is locked, restart the phone in safe mode first.

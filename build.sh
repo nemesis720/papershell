@@ -13,7 +13,7 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR" -d out/c
 dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex out/cls
 (cd out && aapt add raw.apk classes.dex >/dev/null)
 if aapt dump permissions out/raw.apk | grep -i uses-permission; then echo "STOP: a permission appeared"; exit 1; fi
-if strings out/classes.dex | grep -E 'Ljava/net/|Landroid/webkit/|Ljavax/net/'; then echo "STOP: network code appeared"; exit 1; fi
+if strings out/classes.dex | grep -E 'Ljava/net/|Landroid/webkit/|Ljavax/net/|Ljava/nio/channels/|LocalSocket|Landroid/system/|DexClassLoader|Ljava/lang/Runtime;|AccessibilityNodeInfo|getRootInActiveWindow|dispatchGesture'; then echo "STOP: network code appeared"; exit 1; fi
 zipalign -f 4 out/raw.apk out/aligned.apk
 : "${KEYSTORE:?set KEYSTORE and KEYSTORE_PASSWORD to sign}"
 apksigner sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASSWORD --min-sdk-version 26 --out latch.apk out/aligned.apk

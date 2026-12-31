@@ -4,12 +4,14 @@ import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
+import android.provider.Settings;
 import java.util.HashSet;
 import java.util.Set;
 
 /** Everything Latch saves: the locked apps, two choices, and the PIN hash. */
 final class Store {
     static final Gate GATE = new Gate();
+    private static final Object PIN_CHECK = new Object();
     static final String SETTINGS = "com.android.settings";
     static final long[] GRACE = {0, 60000, Gate.FOREVER};
     static final String[] GRACE_NAMES = {"As soon as I leave the app", "1 minute after I leave", "When the screen turns off"};
@@ -33,24 +35,38 @@ final class Store {
 
     boolean usesPin() { return p.contains("pin"); }
     void setPin(String hash) {
-        SharedPreferences.Editor e = p.edit().remove("fails").remove("until");
+        SharedPreferences.Editor e = p.edit().remove("fails").remove("until").remove("boot");
         if (hash == null) e.remove("pin"); else e.putString("pin", hash);
         e.apply();
     }
-    /** Slow on purpose: call it off the main thread. */
-    boolean pinMatches(String pin) { return Pin.matches(pin, p.getString("pin", "")); }
-
-    void pinResult(boolean right) {
-        if (right) { p.edit().remove("fails").remove("until").commit(); return; }
-        int fails = p.getInt("fails", 0) + 1;
-        p.edit().putInt("fails", fails).putLong("until", SystemClock.elapsedRealtime() + Pin.waitAfter(fails)).commit();
+    /**
+     * Slow on purpose: call it off the main thread. The try is counted before the PIN is checked, and only one
+     * check runs at a time, so closing Latch halfway or trying from two locks at once gains nothing.
+     */
+    boolean tryPin(String pin) {
+        synchronized (PIN_CHECK) {
+            if (pinWait() > 0) return false;
+            int fails = p.getInt("fails", 0) + 1;
+            p.edit().putInt("fails", fails).putInt("boot", boot())
+                    .putLong("until", SystemClock.elapsedRealtime() + Pin.waitAfter(fails)).commit();
+            if (!Pin.matches(pin, p.getString("pin", ""))) return false;
+            p.edit().remove("fails").remove("until").remove("boot").commit();
+            return true;
+        }
     }
 
-    /** Milliseconds until another PIN try is allowed. The clock restarts on reboot, so the wait is capped. */
+    /** Milliseconds until another PIN try is allowed. */
     long pinWait() {
-        long left = p.getLong("until", 0) - SystemClock.elapsedRealtime();
-        return Math.max(0, Math.min(left, Pin.waitAfter(p.getInt("fails", 0))));
+        int fails = p.getInt("fails", 0);
+        long now = SystemClock.elapsedRealtime(), until = p.getLong("until", 0);
+        if (Pin.waitAfter(fails) > 0 && p.getInt("boot", -1) != boot()) {  // that clock restarts with the phone: begin the wait again, once
+            until = now + Pin.waitAfter(fails);
+            p.edit().putLong("until", until).putInt("boot", boot()).commit();
+        }
+        return Pin.waitLeft(until, now, fails);
     }
+
+    private int boot() { return Settings.Global.getInt(c.getContentResolver(), "boot_count", 0); }
 
     boolean phoneHasLock() { return c.getSystemService(KeyguardManager.class).isDeviceSecure(); }
     boolean canLock() { return usesPin() || phoneHasLock(); }

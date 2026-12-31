@@ -134,10 +134,13 @@ public final class MainActivity extends Activity {
         String s = !on ? "Nothing is locked yet. Turn on Latch in your phone's Accessibility settings, so Android tells it which app opens."
                 : locked.isEmpty() ? "Choose the apps to lock below."
                 : !locked.contains(Store.SETTINGS) ? "Lock Settings too, or someone could switch Latch off there."
+                : isMissing("com.android.vending") ? "Lock Play Store too, or someone could uninstall Latch there."
                 : "Settings is locked too, so Latch can't be switched off from there.";
         status.addView(Ui.text(this, s, 15, Ui.DIM), Ui.wide(this, 4));
+        if (on && hasShortcut()) status.addView(Ui.text(this, "Latch has an accessibility shortcut, so anyone could switch it off with a button. Turn the shortcut off on Latch's page in Accessibility settings.",
+                15, Ui.WARN), Ui.wide(this, 10));
+        if (!on || hasShortcut()) button(status, "Open Accessibility settings", !on, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         if (!on) {
-            button(status, "Open Accessibility settings", true, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             if (Build.VERSION.SDK_INT >= 33) {
                 status.addView(Ui.text(this, "If Android calls it a restricted setting, close that message, open App info, tap ⋮ and choose Allow restricted settings. Then try again.",
                         14, Ui.DIM), Ui.wide(this, 16));
@@ -155,8 +158,22 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private boolean isOn() {
-        String s = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+    /** Installed, but not chosen. */
+    private boolean isMissing(String pkg) {
+        if (locked.contains(pkg)) return false;
+        try { return getPackageManager().getApplicationInfo(pkg, 0).enabled; }
+        catch (PackageManager.NameNotFoundException none) { return false; }
+    }
+
+    private boolean isOn() { return lists(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); }
+
+    /** The volume keys or the accessibility button can switch a service off, even with Settings locked. */
+    private boolean hasShortcut() { return lists("accessibility_shortcut_target_service") || lists("accessibility_button_targets"); }
+
+    private boolean lists(String setting) {
+        String s;
+        try { s = Settings.Secure.getString(getContentResolver(), setting); }
+        catch (SecurityException hidden) { return false; }      // some versions don't let apps read it
         if (s == null) return false;
         ComponentName me = new ComponentName(this, WatchService.class);
         for (String one : s.split(":")) if (me.equals(ComponentName.unflattenFromString(one))) return true;

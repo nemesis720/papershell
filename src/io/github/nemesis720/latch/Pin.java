@@ -26,6 +26,10 @@ final class Pin {
         return fails < 5 ? 0 : 30000L << Math.min(fails - 5, 5);
     }
 
+    static long waitLeft(long until, long now, int fails) {
+        return Math.max(0, Math.min(until - now, waitAfter(fails)));
+    }
+
     private static byte[] derive(String pin, byte[] salt) {
         try {
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")

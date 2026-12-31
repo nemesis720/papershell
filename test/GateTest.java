@@ -38,6 +38,9 @@ public class GateTest {
         is(false, Pin.matches("", h), "empty PIN"); is(false, Pin.matches("4821", ""), "nothing stored");
         is(false, h.contains("4821") && h.equals(Pin.hash("4821")), "salted");
         is(true, Pin.waitAfter(4) == 0 && Pin.waitAfter(5) == 30000 && Pin.waitAfter(6) == 60000 && Pin.waitAfter(99) == 960000, "waits");
+        long day = 86400000L;
+        is(true, Pin.waitLeft(30000, 10000, 5) == 20000 && Pin.waitLeft(30000, 40000, 5) == 0, "the wait runs out");
+        is(true, Pin.waitLeft(10 * day, 5, 4) == 0, "no wait before 5 wrong tries");
         System.out.println(n + " checks passed");
     }
 }

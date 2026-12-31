@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -99,6 +100,8 @@ public class LockActivity extends Activity {
     }
 
     private void build() {
+        if (store.usesPin()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);  // no screenshots or recording of the PIN
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER);
         int pad = Ui.dp(this, 24);
@@ -186,8 +189,7 @@ public class LockActivity extends Activity {
         note.setText("Checking…");
         final String tried = pin.toString(), forPkg = pkg;
         new Thread() { @Override public void run() {
-            final boolean right = store.pinMatches(tried);
-            store.pinResult(right);
+            final boolean right = store.tryPin(tried);
             ui.post(new Runnable() { @Override public void run() {
                 if (isFinishing() || !forPkg.equals(pkg)) return;   // the lock has moved on to another app
                 checking = false;

@@ -61,7 +61,7 @@ public final class WatchService extends AccessibilityService {
             return;
         }
         // The phone's own "confirm your PIN" page belongs to Settings. Locking it would never end.
-        if (pkg.equals(Store.SETTINGS) && (cls.contains("Confirm") || cls.contains("Credential"))) return;
+        if (pkg.equals(Store.SETTINGS) && cls.contains("Confirm")) return;
 
         Set<String> guarded = guarded();
         findApps();
@@ -77,6 +77,8 @@ public final class WatchService extends AccessibilityService {
         if (s.contains(Store.SETTINGS) && Build.VERSION.SDK_INT >= 29) {
             s.add("com.google.android.packageinstaller");
             s.add("com.android.packageinstaller");
+            s.add("com.samsung.android.packageinstaller");
+            s.add("com.miui.packageinstaller");
         }
         return s;
     }
