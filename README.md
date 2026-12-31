@@ -1,0 +1,31 @@
+# Latch
+
+An app lock for Android 8 and later. No ads, no internet access, no permissions, no libraries.
+
+## How it works
+
+Android's accessibility service tells Latch which app has just opened. If you chose to lock that app, Latch covers it until you pass your phone's own lock or a separate PIN. Latch has not asked to read what is on the screen, and it saves only your list of locked apps, your two choices and a salted hash of the PIN.
+
+The accessibility switch isn't a manifest permission, but it is special access that you must turn on. An app lock can't see other apps opening without this or something similar.
+
+## Limits
+
+- It keeps out people who borrow an unlocked phone. It isn't encryption, and it can't stop someone who can use safe mode or a computer with USB debugging.
+- Lock Settings too, or Latch can be switched off or removed from there. If Play Store is not locked, Latch can be uninstalled from it.
+- Notifications and the recent apps screen can still show a locked app's content. The app may also flash for a moment before the lock appears.
+- Split screen is not specially handled.
+- If you lock the phone or clock app, answering a call or stopping an alarm may need an unlock.
+- Some banking apps refuse to run while an accessibility service is on.
+- Force stopping Latch switches it off, and so do some phones' battery savers.
+
+## Forgotten PIN
+
+Uninstall Latch. If Settings is locked, restart the phone in safe mode first.
+
+## Build
+
+`KEYSTORE=your.jks KEYSTORE_PASSWORD=... ./build.sh`
+
+The script runs the tests, then fails if any permission or network code is present. To check the APK yourself: `aapt dump permissions latch.apk`.
+
+Licensed under GPL-3.0.

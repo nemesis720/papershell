@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No uses-permission lines, on purpose. build.sh fails if one appears. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.nemesis720.latch" android:versionCode="1" android:versionName="0.1">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <!-- Lets Latch list the apps that have an icon, and recognise home screens and keyboards. Not a permission. -->
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.view.InputMethod" /></intent>
+    </queries>
+    <application android:label="Latch" android:icon="@mipmap/icon" android:theme="@style/Latch" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+        <!-- Shown over a locked app -->
+        <activity android:name=".LockActivity" android:exported="false" android:launchMode="singleTask"
+            android:taskAffinity="io.github.nemesis720.latch.lock" android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale" />
+        <!-- Shown over Latch itself -->
+        <activity android:name=".SelfLockActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale" />
+        <!-- android:permission here means only Android itself may connect to the service -->
+        <service android:name=".WatchService" android:exported="true" android:label="Latch"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/watch" />
+        </service>
+    </application>
+</manifest>

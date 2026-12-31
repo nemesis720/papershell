@@ -1,0 +1,13 @@
+<resources>
+    <string name="watch">Tells Latch which app has just opened, so it can lock the ones you chose. Latch has not asked to read what is on the screen, and it has no internet access.</string>
+    <style name="Latch" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/card</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <color name="bg">#FF0D1417</color>
+    <color name="card">#FF182226</color>
+    <color name="accent">#FFB8C77A</color>
+</resources>
