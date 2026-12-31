@@ -59,4 +59,8 @@ Uninstall PaperShell. If Settings is locked, restart the phone in safe mode firs
 
 The script runs the tests, then fails if any permission or network code is present. To check the APK yourself: `aapt dump permissions latch.apk`.
 
+## Acknowledgement
+
+The developer acknowledges the usage of Claude code for coding assistance.
+
 Licensed under GPL-3.0.
