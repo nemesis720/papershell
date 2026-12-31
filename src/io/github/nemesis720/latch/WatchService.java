@@ -55,7 +55,7 @@ public final class WatchService extends AccessibilityService {
                 || e.getPackageName() == null) return;
         String pkg = e.getPackageName().toString(), cls = e.getClassName() == null ? "" : e.getClassName().toString();
 
-        if (pkg.equals(getPackageName())) {     // Latch's own list counts as leaving an app, its lock does not
+        if (pkg.equals(getPackageName())) {     // PaperShell's own list counts as leaving an app, its lock does not
             if (cls.endsWith(".MainActivity")) Store.GATE.appeared(pkg, true, guarded(), 0, SystemClock.elapsedRealtime());
             return;
         }
@@ -68,7 +68,7 @@ public final class WatchService extends AccessibilityService {
         if (Store.GATE.appeared(pkg, isScreen, guarded, store.grace(), SystemClock.elapsedRealtime())) show(pkg);
     }
 
-    /** The chosen apps. If Settings is locked, the uninstall window is too, or Latch could be removed from there. */
+    /** The chosen apps. If Settings is locked, the uninstall window is too, or PaperShell could be removed from there. */
     private Set<String> guarded() {
         Set<String> s = store.locked();
         if (!store.canLock()) s.clear();

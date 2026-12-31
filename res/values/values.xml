@@ -1,5 +1,5 @@
 <resources>
-    <string name="watch">Tells Latch which app has just opened, so it can lock the ones you chose. Latch has not asked to read what is on the screen, and it has no internet access.</string>
+    <string name="watch">Tells PaperShell which app has just opened, so it can lock the ones you chose. PaperShell has not asked to read what is on the screen, and it has no internet access.</string>
     <style name="Latch" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/card</item>

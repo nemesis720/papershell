@@ -8,7 +8,7 @@ import android.provider.Settings;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Everything Latch saves: the locked apps, two choices, and the PIN hash. */
+/** Everything PaperShell saves: the locked apps, two choices, and the PIN hash. */
 final class Store {
     static final Gate GATE = new Gate();
     private static final Object PIN_CHECK = new Object();
@@ -43,7 +43,7 @@ final class Store {
     }
     /**
      * Slow on purpose: call it off the main thread. The try is counted before the PIN is checked, and only one
-     * check runs at a time, so closing Latch halfway or trying from two locks at once gains nothing.
+     * check runs at a time, so closing PaperShell halfway or trying from two locks at once gains nothing.
      */
     boolean tryPin(String pin) {
         synchronized (PIN_CHECK) {

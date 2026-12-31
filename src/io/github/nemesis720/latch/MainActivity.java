@@ -71,7 +71,7 @@ public final class MainActivity extends Activity {
         LinearLayout head = Ui.column(this);
         int pad = Ui.dp(this, 16);
         head.setPadding(pad, Ui.dp(this, 20), pad, 0);
-        head.addView(Ui.text(this, "Latch", 30, Ui.TEXT));
+        head.addView(Ui.text(this, "PaperShell", 30, Ui.TEXT));
         status = card(head);
         choices = card(head);
         head.addView(Ui.text(this, "Apps to lock", 15, Ui.ACCENT), Ui.wide(this, 24));
@@ -123,7 +123,7 @@ public final class MainActivity extends Activity {
     }
 
     private void needLock() {
-        dialog = new AlertDialog.Builder(this).setMessage("Your phone has no screen lock, so set a PIN for Latch first.")
+        dialog = new AlertDialog.Builder(this).setMessage("Your phone has no screen lock, so set a PIN for PaperShell first.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Set a PIN", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { newPin(); }
@@ -135,13 +135,13 @@ public final class MainActivity extends Activity {
         final boolean on = isOn();
         status.removeAllViews();
         status.addView(Ui.text(this, on ? "On" : "Off", 20, on ? Ui.ACCENT : Ui.WARN));
-        String s = !on ? "Nothing is locked yet. Turn on Latch in your phone's Accessibility settings, so Android tells it which app opens."
+        String s = !on ? "Nothing is locked yet. Turn on PaperShell in your phone's Accessibility settings, so Android tells it which app opens."
                 : locked.isEmpty() ? "Choose the apps to lock below."
-                : !locked.contains(Store.SETTINGS) ? "Lock Settings too, or someone could switch Latch off there."
-                : isMissing("com.android.vending") ? "Lock Play Store too, or someone could uninstall Latch there."
-                : "Settings is locked too, so Latch can't be switched off from there.";
+                : !locked.contains(Store.SETTINGS) ? "Lock Settings too, or someone could switch PaperShell off there."
+                : isMissing("com.android.vending") ? "Lock Play Store too, or someone could uninstall PaperShell there."
+                : "Settings is locked too, so PaperShell can't be switched off from there.";
         status.addView(Ui.text(this, s, 15, Ui.DIM), Ui.wide(this, 4));
-        if (on && hasShortcut()) status.addView(Ui.text(this, "Latch has an accessibility shortcut, so anyone could switch it off with a button. Turn the shortcut off on Latch's page in Accessibility settings.",
+        if (on && hasShortcut()) status.addView(Ui.text(this, "PaperShell has an accessibility shortcut, so anyone could switch it off with a button. Turn the shortcut off on PaperShell's page in Accessibility settings.",
                 15, Ui.WARN), Ui.wide(this, 10));
         if (!on || hasShortcut()) button(status, "Open Accessibility settings", !on, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         if (!on) {
@@ -209,7 +209,7 @@ public final class MainActivity extends Activity {
         col.addView(a, Ui.wide(this, 0));
         col.addView(b, Ui.wide(this, 8));
         final AlertDialog d = new AlertDialog.Builder(this).setTitle("Set a separate PIN")
-                .setMessage("Latch can't recover a forgotten PIN.").setView(col)
+                .setMessage("PaperShell can't recover a forgotten PIN.").setView(col)
                 .setNegativeButton("Cancel", null).setPositiveButton("Save", null).create();
         d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);     // no screenshots or recording of the PIN
         dialog = d;
@@ -225,7 +225,7 @@ public final class MainActivity extends Activity {
             new Thread() { @Override public void run() {
                 final String hash = Pin.hash(p);                            // slow on purpose
                 runOnUiThread(new Runnable() { @Override public void run() {
-                    if (!d.isShowing()) return;                             // cancelled, or Latch was left
+                    if (!d.isShowing()) return;                             // cancelled, or PaperShell was left
                     store.setPin(hash);
                     d.dismiss();
                     refresh();

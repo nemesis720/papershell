@@ -1,0 +1,6 @@
+out/
+latch.apk
+*.jks
+*.keystore
+*signing-key*
+*.apk.idsig

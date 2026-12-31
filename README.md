@@ -1,28 +1,34 @@
-# Latch
+# PaperShell
+
+<p><img src="docs/icon.svg" width="96" alt="PaperShell icon: a folded paper tortoise with a keyhole in its shell"></p>
 
 An app lock for Android 8 and later. No ads, no internet access, no permissions, no libraries.
 
 ## How it works
 
-Android's accessibility service tells Latch which app has just opened. If you chose to lock that app, Latch covers it until you pass your phone's own lock or a separate PIN. Latch has not asked to read what is on the screen, and it saves only your list of locked apps, your two choices and a salted hash of the PIN.
+Android's accessibility service tells PaperShell which app has just opened. If you chose to lock that app, PaperShell covers it until you pass your phone's own lock or a separate PIN. PaperShell has not asked to read what is on the screen, and it saves only your list of locked apps, your two choices and a salted hash of the PIN.
 
 The accessibility switch isn't a manifest permission, but it is special access that you must turn on. An app lock can't see other apps opening without this or something similar.
 
 ## Limits
 
 - It keeps out people who borrow an unlocked phone. It isn't encryption, and it can't stop someone who can use safe mode or a computer with USB debugging.
-- Lock Settings too, or Latch can be switched off or removed from there. If Play Store is not locked, Latch can be uninstalled from it.
+- Lock Settings too, or PaperShell can be switched off or removed from there. If Play Store is not locked, PaperShell can be uninstalled from it.
 - Notifications and the recent apps screen can still show a locked app's content. The app may also flash for a moment before the lock appears.
 - Split screen is not specially handled.
 - If you lock the phone or clock app, answering a call or stopping an alarm may need an unlock.
 - Some banking apps refuse to run while an accessibility service is on.
-- Force stopping Latch switches it off, and so do some phones' battery savers.
+- Force stopping PaperShell switches it off, and so do some phones' battery savers.
 
-- Leave Latch's accessibility shortcut off. The volume keys or accessibility button could switch Latch off.
+- Leave PaperShell's accessibility shortcut off. The volume keys or accessibility button could switch PaperShell off.
 - Another app with accessibility access can read the PIN as you type it. Fingerprint unlock avoids that.
 - On Xiaomi phones, lock the Security app too.
 
 ## Changes
+
+**0.4**
+
+- New name and icon: Latch is now PaperShell. It installs over Latch and keeps your locked apps and PIN
 
 **0.3** (second review)
 
@@ -32,7 +38,7 @@ The accessibility switch isn't a manifest permission, but it is special access t
 - Opening a just installed app counts as leaving a locked one.
 - Removing an app from the list and adding it again starts it locked.
 - Saving a PIN no longer runs on the main thread, and its window can't be captured.
-- Open windows in Latch's list close when you leave it.
+- Open windows in PaperShell's list close when you leave it.
 
 **0.2** (security check)
 
@@ -40,12 +46,12 @@ The accessibility switch isn't a manifest permission, but it is special access t
 - A PIN try is counted before it is checked, and only one check runs at a time.
 - The PIN screen can't be captured or recorded.
 - A Settings page about credentials no longer skips the lock.
-- Other apps can't join Latch's screens on Android 10 and older.
-- Latch warns about its accessibility shortcut and an unlocked Play Store.
+- Other apps can't join PaperShell's screens on Android 10 and older.
+- PaperShell warns about its accessibility shortcut and an unlocked Play Store.
 
 ## Forgotten PIN
 
-Uninstall Latch. If Settings is locked, restart the phone in safe mode first.
+Uninstall PaperShell. If Settings is locked, restart the phone in safe mode first.
 
 ## Build
 

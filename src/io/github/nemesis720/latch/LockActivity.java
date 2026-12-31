@@ -77,7 +77,7 @@ public class LockActivity extends Activity {
     private void askPhone() {
         KeyguardManager k = getSystemService(KeyguardManager.class);
         if (k.isKeyguardLocked()) { asked = false; return; }
-        Intent i = k.createConfirmDeviceCredentialIntent(isSelf() ? "Open Latch" : "Unlock " + label(), null);
+        Intent i = k.createConfirmDeviceCredentialIntent(isSelf() ? "Open PaperShell" : "Unlock " + label(), null);
         ticket = Store.GATE.start(pkg);
         request++;
         if (i == null) done(ticket);    // the phone's lock was removed, which itself needs the phone's PIN
